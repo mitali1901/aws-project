@@ -1,5 +1,14 @@
 # AWS Route53 Clone
 
+## Live Demo
+
+- **Web Console (Frontend)**: https://aws-route53-web.onrender.com
+- **API & Swagger Docs (Backend)**: https://aws-route53-api.onrender.com/docs
+- **Health Endpoint**: https://aws-route53-api.onrender.com/api/health
+- **Demo IAM Credentials**: `admin` / `Route53@Demo2026` (or click **Auto-fill** on `/login`)
+
+> Note: Hosted on Render Free Tier — the first request after inactivity may take ~30–50 seconds while the container wakes up.
+
 ## 1. Project Overview
 
 **AWS Route53 Clone** is a full-stack web application that closely replicates the **Amazon Route 53 Management Console** user interface, navigation structure, and core DNS management workflows. Built with **Next.js (TypeScript)** + **Tailwind CSS** on the frontend, **FastAPI (Python)** on the backend, and **SQLite (SQLAlchemy)** for persistent storage, the application enables users to authenticate, manage Public and Private Hosted Zones, and perform full CRUD operations across all nine mandatory DNS record types (`A`, `AAAA`, `CNAME`, `TXT`, `MX`, `NS`, `PTR`, `SRV`, `CAA`).
@@ -67,7 +76,9 @@ aws-route53-clone/
 ├── .env.example
 ├── .gitignore
 ├── README.md
+├── render.yaml
 ├── backend/
+│   ├── .python-version
 │   ├── main.py
 │   ├── database.py
 │   ├── models.py
@@ -87,6 +98,7 @@ aws-route53-clone/
 │   └── tests/
 │       └── test_api.py
 └── frontend/
+    ├── .eslintrc.json
     ├── package.json
     ├── tsconfig.json
     ├── next.config.mjs
@@ -330,14 +342,13 @@ npm run build
 
 ---
 
-## 13. Screenshots Section
+## 13. Console Views & Routes
 
-> Add screenshots of the running application here after deployment or local evaluation:
-> - Sign-In Console (`/login`)
-> - Hosted Zones Listing (`/hosted-zones`)
-> - Create Hosted Zone (`/hosted-zones/create`)
-> - Hosted Zone Details & DNS Records (`/hosted-zones/[id]`)
-> - Dynamic Create Record Drawer (all 9 types)
+- **Sign-In Console (`/login`)**: Mocked IAM sign-in with Auto-fill demo credentials helper.
+- **Hosted Zones Listing (`/hosted-zones`)**: Search, `Public`/`Private` filter, pagination, density settings, bulk delete, and JSON/BIND export.
+- **Create Hosted Zone (`/hosted-zones/create`)**: Public and Private zone creation with conditional VPC Region and VPC ID fields.
+- **Hosted Zone Details & DNS Records (`/hosted-zones/[id]`)**: Collapsible zone metadata, split records table with JSON details pane, BIND import, and authoritative DNS query simulator (`Test record`).
+- **Dynamic Create/Edit Record Drawer**: Adaptive form and Zod/Pydantic validation for all 9 DNS record types (`A`, `AAAA`, `CNAME`, `TXT`, `MX`, `NS`, `PTR`, `SRV`, `CAA`).
 
 ---
 
