@@ -403,3 +403,39 @@ def test_dotenv_loading_respects_existing_env(tmp_path, monkeypatch):
     assert os.environ["TEST_R53_FROM_ENV"] == "loaded-from-dotenv"
     assert os.environ["TEST_R53_EXISTING"] == "keep-existing"
 
+
+def test_cors_trailing_slash_and_regex(tmp_path, monkeypatch):
+    db_file = tmp_path / "cors_route53.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("CORS_ORIGINS", "https://custom-app.example.com/")
+    monkeypatch.setenv("CORS_ORIGIN_REGEX", r"^https://.*\.onrender\.com$")
+
+    import importlib
+    import database
+    import models
+    import seed
+    import main
+
+    importlib.reload(database)
+    importlib.reload(models)
+    importlib.reload(seed)
+    importlib.reload(main)
+
+    with TestClient(main.app) as test_client:
+        res1 = test_client.options(
+            "/api/health",
+            headers={
+                "Origin": "https://aws-route53-web.onrender.com",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert res1.status_code == 200
+        assert res1.headers.get("access-control-allow-origin") == "https://aws-route53-web.onrender.com"
+
+        res2 = test_client.get(
+            "/api/health",
+            headers={"Origin": "https://custom-app.example.com"},
+        )
+        assert res2.status_code == 200
+        assert res2.headers.get("access-control-allow-origin") == "https://custom-app.example.com"
+

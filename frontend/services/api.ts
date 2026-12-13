@@ -10,8 +10,12 @@ import {
   User,
 } from "@/types/route53";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
+export const API_BASE_URL = rawApiUrl
+  ? /^https?:\/\//i.test(rawApiUrl)
+    ? rawApiUrl
+    : `https://${rawApiUrl}`
+  : "http://localhost:8000";
 
 const TOKEN_KEY = "route53_access_token";
 

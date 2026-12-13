@@ -348,17 +348,25 @@ Ephemeral container filesystems (such as default Render free web services, Railw
 1. Mount a **persistent disk/volume** (e.g., `/data` on Render, Railway Volume, or Fly Volume).
 2. Set `DATABASE_URL=sqlite:////data/route53.db` in the backend service environment variables.
 
-### Recommended Deployment Topology
+### Deploying on Render (Blueprint or Manual Web Services)
+A root `render.yaml` Blueprint and `backend/.python-version` (`3.12.11`) are included for Render:
+1. **Deploy via Blueprint (`render.yaml`)**:
+   - In Render Dashboard, choose **New -> Blueprint** and connect the repository.
+   - Once `aws-route53-api` is live, copy its public `https://...onrender.com` URL.
+   - Set `NEXT_PUBLIC_API_URL` on `aws-route53-web` to that backend URL and trigger **Manual Deploy -> Clear build cache & deploy** (Next.js embeds `NEXT_PUBLIC_*` at build time).
+   - `CORS_ORIGIN_REGEX=^https://.*\.onrender\.com$` is preconfigured so the frontend on `.onrender.com` can call the backend immediately.
+2. **Or Deploy Manually on Render (2 Web Services)**:
+   - **Backend (`backend/`)**: Build `pip install -r requirements.txt`, Start `uvicorn main:app --host 0.0.0.0 --port $PORT`, Health Check `/api/health`, `PYTHON_VERSION=3.12.11`, `CORS_ORIGIN_REGEX=^https://.*\.onrender\.com$`.
+   - **Frontend (`frontend/`)**: Build `npm ci && npm run build`, Start `npm run start -- -H 0.0.0.0 -p $PORT`, Env `NEXT_PUBLIC_API_URL=https://<your-backend>.onrender.com`.
+
+### Alternative: Render Backend + Vercel Frontend
 1. **Backend (FastAPI + SQLite)**:
-   - Deploy `backend/` on Render / Railway / Fly.io with a persistent volume mounted at `/data`.
+   - Deploy `backend/` on Render / Railway / Fly.io (mount a persistent volume at `/data` and set `DATABASE_URL=sqlite:////data/route53.db` when persistence across restarts is required).
    - Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-   - Environment variables:
-     - `DATABASE_URL=sqlite:////data/route53.db`
-     - `CORS_ORIGINS=https://your-frontend-domain.vercel.app`
+   - Environment variable: `CORS_ORIGINS=https://your-frontend-domain.vercel.app`
 2. **Frontend (Next.js)**:
    - Deploy `frontend/` on **Vercel** (set Root Directory to `frontend`).
-   - Environment variable:
-     - `NEXT_PUBLIC_API_URL=https://your-backend-service.onrender.com`
+   - Environment variable: `NEXT_PUBLIC_API_URL=https://your-backend-service.onrender.com`
 
 ---
 
